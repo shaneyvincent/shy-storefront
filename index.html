@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>SHY</title>
+  <meta property="og:title" content="SHY">
+  <meta property="og:description" content="Art pieces, apps, toys and music by Bruv. but, I'm Shy...">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/shy-square.png">
+  <meta name="description" content="SHY — but, I'm Shy...">
+  <link rel="icon" type="image/svg+xml" href="assets/s.svg">
+  <link rel="stylesheet" href="shop.css?v=dropish-111">
+  <script defer src="shy-motion.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="dogs.js"></script>
+  <script defer src="shop.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="store.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+    <filter id="ink-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="3" seed="19"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2 .03"/>
+      <feComposite in="SourceGraphic" operator="in"/>
+    </filter>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M3.8 7.5h16.4l1 14h-18.4l1-14Z M8.4 8V6a3.6 3.6 0 1 1 7.2 0v2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M3 12h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+    <symbol id="enlarge" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M10 6.5v7M6.5 10h7"/></symbol>
+  </svg>
+  <div class="storefront">
+    <header class="masthead">
+      <nav class="departments" aria-label="Sections">
+        <a href="#all" aria-current="page">Home</a>
+        <a href="#art-pieces">Art Pieces</a>
+        <a href="#apps">Apps</a>
+        <a href="#toys">Toys</a>
+        <a href="#music">Music</a>
+      </nav>
+      <a class="brand" href="#all" aria-label="SHY home"><img class="logo" src="assets/shy.svg" alt="SHY" width="836" height="408"></a>
+      <button type="button" id="bag-button" class="utility" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#bag"/></svg>
+        <span>Cart (<span data-count>0</span>)</span>
+      </button>
+    </header>
+    <div class="showcase">
+    <main id="pieces" data-filter="all" aria-label="Home">
+      <article data-section="art-pieces" data-kind="shirt" class="product" aria-labelledby="title">
+        <button class="tile" type="button" aria-label="View Every Dog Has His Day Tee" aria-haspopup="dialog">
+          <span class="picture front">
+            <img class="print" alt="Every Dog, January to June on the front of a white T-shirt" width="720" height="823" src="assets/front-grid.webp" fetchpriority="high">
+            <img class="tag" alt="" src="assets/shy.svg">
+          </span>
+        </button>
+        <div class="caption">
+          <h1 id="title"><button type="button" id="show-item" data-title aria-haspopup="dialog">Every Dog Has His Day Tee</button></h1>
+          <span class="price"><span data-price></span></span>
+          <button id="select" class="primary" type="button" aria-haspopup="dialog">Select size <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+      </article>
+      
+        <article data-section="apps" data-kind="app" class="app">
+          <button class="app-image" data-app="dropish" type="button" aria-label="Get Drop!sh"><img alt="" src="assets/dropish.webp?v=1.11" width="220" height="220"></button>
+          <h1><button data-app="dropish">Drop!sh</button></h1><span class="price">Free</span>
+          <p>Drag files between Android and Mac over USB, even offline.</p>
+          <button class="primary" data-app="dropish" type="button">Free download <img src="assets/drop.svg" width="21" height="21" alt=""></button>
+        </article>
+        <article data-section="apps" data-kind="app" class="app">
+          <button class="app-image" data-app="plunderer" type="button" aria-label="Get Playlist Plunderer"><img alt="" src="assets/plunderer.webp" width="220" height="220"></button>
+          <h1><button data-app="plunderer">Playlist Plunderer</button></h1><span class="price">Free</span>
+          <p>Identify songs and fix the tags in your music library.</p>
+          <button class="primary" data-app="plunderer" type="button">Free download <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </article>
+      <section data-section="toys" class="toys" hidden aria-label="Toys">
+        <button class="bounce" type="button" aria-label="Bounce the ball"><span><img alt="" src="assets/shy.svg"></span></button>
+        <h1>Toys</h1><p>Coming soon</p>
+      </section>
+      <section id="records" aria-label="Bruv releases" hidden>
+        <h1>Bruv</h1>
+        <div id="sleeves"></div>
+        <div id="release" hidden></div>
+      </section>
+      <section id="works" aria-label="Earlier works" hidden></section>
+    </main>
+    <div id="carousel-controls" hidden>
+      <button type="button" aria-label="Previous piece" aria-controls="pieces" id="previous-piece"><svg class="icon" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+      <button type="button" aria-label="Next piece" aria-controls="pieces" id="next-piece"><svg class="icon" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+    </div>
+    </div>
+    <footer>
+      <div class="shop-contact">
+        <button type="button" class="text-link" id="custom">Custom order</button>
+        <a class="text-link" href="mailto:shybyshaney@gmail.com" aria-label="Email SHY at shybyshaney@gmail.com">Email</a>
+        <a class="shy-instagram" href="https://www.instagram.com/_im_so_shy/" target="_blank" rel="me noopener noreferrer" aria-label="SHY on Instagram, @_im_so_shy" title="@_im_so_shy">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.7" cy="6.4" r="1.25" fill="currentColor" stroke="none"/></svg>
+          <span>@_im_so_shy</span>
+        </a>
+      </div>
+      <p>but, I'm Shy... <img class="artist" src="assets/shaney.png" width="48" height="40" alt="Shaney"></p>
+      <a class="music" target="_blank" rel="noopener noreferrer" href="https://00bruv.bandcamp.com/music">
+        <svg width="15" height="12" viewBox="0 0 16 12" aria-hidden="true"><path fill="currentColor" d="M0 11 5 1h11l-5 10Z"/></svg>Bruv on Bandcamp
+      </a>
+    </footer>
+  </div>
+  <script id="work-data" type="application/json"><!--works--></script>
+  <template id="sold-stamp">
+    <svg class="sold-stamp" viewBox="0 0 340 104" aria-hidden="true" focusable="false">
+      <g filter="url(#ink-grain)" text-anchor="middle" fill="currentColor" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="300">
+        <text x="170" y="48" textLength="318" lengthAdjust="spacingAndGlyphs" font-size="37" letter-spacing="2">SOLD OUT!</text>
+        <text x="170" y="83" textLength="318" lengthAdjust="spacingAndGlyphs" font-size="30" letter-spacing="2">OUT OF STOCK!</text>
+      </g>
+    </svg>
+  </template>
+  <dialog class="panel" id="robgeta" aria-labelledby="robgeta-title">
+    <div class="panel-top"><h2 id="robgeta-title">ROBGETA</h2><button class="close" type="button" data-close aria-label="Close artwork" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="robgeta-gallery">
+      <div id="robgeta-track" role="group" aria-roledescription="carousel" aria-label="ROBGETA images">
+        <div id="robgeta-tee" role="img" aria-label="White T-shirt with the shaded ROBGETA design"></div>
+        <img src="/robgeta/art.svg" alt="Official shaded ROBGETA artwork" draggable="false">
+        <img src="/robgeta/flat.svg" alt="ROBGETA in flat colors" draggable="false">
+        <img loading="lazy" src="/robgeta/original.webp" alt="Original ROBGETA colored-pencil drawing" draggable="false">
+      </div>
+      <button type="button" aria-label="Previous image" aria-controls="robgeta-track" id="robgeta-prev"><svg class="icon" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+      <button type="button" aria-label="Next image" aria-controls="robgeta-track" id="robgeta-next"><svg class="icon" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+    </div>
+    <div class="robgeta-dots" aria-hidden="true"></div>
+    <span id="robgeta-current" role="status"></span>
+  </dialog>
+  <dialog class="panel" id="work-detail" aria-labelledby="work-title">
+    <div class="panel-top"><h2 id="work-title"></h2><button class="close" type="button" data-close aria-label="Close artwork" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+    <img id="work-photo" alt="">
+    <div id="tee-detail" hidden>
+      <div class="slide-frame">
+        <div id="tee-track" class="slide-track" aria-label="Shirt and artwork" role="group"></div>
+        <button type="button" aria-label="Previous image" aria-controls="tee-track" class="slide-prev"><svg class="icon" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+        <button type="button" aria-label="Next image" aria-controls="tee-track" class="slide-next"><svg class="icon" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      </div>
+      <div class="robgeta-dots" aria-hidden="true"></div>
+      <span role="status" class="slide-status"></span>
+    </div>
+    <p id="work-info"></p>
+    <div id="tee-colors" role="group" aria-label="Shirt color" hidden></div>
+    <div id="tee-options" role="group" aria-label="Shirt size" hidden></div>
+    <div class="views"><button id="work-switch" type="button" class="text-link"></button><button id="work-next" type="button" class="text-link"></button></div>
+    <button id="work-buy" class="primary" type="button"></button>
+    <div id="editions" class="views" role="group" aria-label="Request a reproduction quote" hidden></div>
+  </dialog>
+  <dialog id="item" class="panel" aria-labelledby="item-heading">
+    <div class="product-inside">
+      <button class="close" type="button" data-close aria-label="Close product" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      <div class="viewer">
+        <template id="extra-photos">
+          <span class="picture back">
+            <img class="print" alt="Has His Day, July to December on the back of the tee" width="720" height="823" src="assets/back-grid.webp">
+          </span>
+          <span class="picture detail">
+            <span class="fabric">
+              <img class="ink" alt="Close-up of the May drawings on white jersey" src="assets/detail.svg" width="1469" height="1058">
+            </span>
+          </span>
+        </template>
+        <div class="slide-frame">
+          <button type="button" aria-label="Previous image" aria-controls="stage" class="slide-prev"><svg class="icon" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+          <button type="button" aria-label="Next image" aria-controls="stage" class="slide-next"><svg class="icon" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+        <button type="button" id="zoom" aria-haspopup="dialog" aria-label="Enlarge print">
+          <span id="stage"></span><svg class="icon magnifier" aria-hidden="true"><use href="#enlarge"/></svg>
+        </button>
+        </div>
+        <nav class="views" aria-label="Product image">
+          <button type="button" data-view="front" aria-pressed="true">Front</button>
+          <button type="button" data-view="front-art" aria-pressed="false">Art</button>
+          <button type="button" data-view="back" aria-pressed="false">Back</button>
+          <button type="button" data-view="back-art" aria-pressed="false">Back art</button>
+          <button type="button" data-view="detail" aria-pressed="false">Detail</button>
+        </nav>
+      </div>
+      <div class="item-copy">
+        <h2 id="item-heading" data-title></h2>
+        <p class="price"><span data-price></span></p>
+        <p class="description">A different dog for every day of the year. January through June on the front, July through December on the back.</p>
+        <p class="description">Black print on a white crewneck tee. Shipping and applicable tax are added separately. We’ll confirm the total before you pay.</p>
+        <form id="size-form">
+          <fieldset>
+            <legend>Size</legend>
+            <div id="sizes"></div>
+          </fieldset>
+          <p role="alert" id="size-message" hidden>Choose a size to add the tee.</p>
+          <button class="primary full" type="submit">Add to cart <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </form>
+        <button id="item-find" type="button" class="text-link find-dog" aria-haspopup="dialog">
+          <img src="assets/beagle.svg" alt="" width="27" height="22">
+          Find your dog
+        </button>
+        <img class="artist" src="assets/shaney.png" width="48" height="40" alt="Shaney">
+      </div>
+    </div>
+  </dialog>
+  <dialog class="panel" id="art" aria-label="Explore the print">
+    <div class="panel-top">
+      <nav class="views" aria-label="Print side">
+        <button type="button" data-side="front" aria-pressed="true">January – June</button>
+        <button type="button" data-side="back" aria-pressed="false">July – December</button>
+      </nav>
+      <button type="button" class="close" data-close aria-label="Close print" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div id="art-scroll" tabindex="0"><button id="print-toggle" type="button" aria-label="Zoom in on print"><img id="whole" width="2800" height="3200" alt=""></button></div>
+    <div class="print-tools">
+      <button type="button" class="text-link" id="zoom-control" aria-controls="print-toggle">Zoom in</button>
+      <button type="button" class="text-link find-dog" aria-haspopup="dialog">
+        <img src="assets/beagle.svg" alt="" width="27" height="22">
+        Find your dog
+      </button>
+    </div>
+  </dialog>
+  <dialog class="drawer panel" id="finder" aria-labelledby="dog-heading">
+    <div class="panel-top">
+      <h2 id="dog-heading">Find your dog</h2>
+      <button type="button" class="close" data-close aria-label="Close dog finder" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="dog-inside">
+      <p>Pick a date to see the dog on the tee.</p>
+      <div class="pick-date">
+        <label><span>Month</span><select id="month"></select></label>
+        <label><span>Day</span><select id="day"></select></label>
+      </div>
+      <figure>
+        <div class="sketch"><img id="breed" alt=""></div>
+        <figcaption id="breed-label" aria-live="polite"></figcaption>
+      </figure>
+      <button class="primary full" id="return-shirt" type="button">View tee</button>
+    </div>
+  </dialog>
+  <dialog class="drawer panel" id="cart" aria-labelledby="cart-heading">
+    <div class="panel-top">
+      <h2 id="cart-heading">Cart (<span data-count>0</span>)</h2>
+      <button type="button" class="close" data-close aria-label="Close cart" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div id="cart-empty">
+      <p>Your cart is empty.</p>
+      <button class="text-link" type="button" data-close>Continue shopping</button>
+    </div>
+    <div id="cart-filled" hidden>
+      <ul id="cart-list"></ul>
+      <div class="cart-bottom">
+        <div class="subtotal"><span>Shirts</span><span id="subtotal" aria-live="polite"></span></div>
+        <p class="notice">Request an order now. We’ll confirm shipping and the final price by email before you pay.</p>
+        <button type="button" class="primary full" id="checkout">Checkout</button>
+        <button type="button" class="text-link" data-close>Continue shopping</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="panel drawer" id="get-app" aria-label="Download an app">
+    <div class="panel-top"><h2 id="app-name"></h2><button type="button" class="close" data-close aria-label="Close downloads" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="app-info" data-info="dropish">
+      <img class="dropish-banner" src="assets/dropish-title.svg?v=1.11" width="750" height="246" alt="Drop!sh">
+      <p>Move files both ways over USB. Free on Mac and Android, even offline.</p>
+      <div class="versions">
+        <a href="/apps/Dropish-Mac.zip?v=1.11" download="Dropish-Mac.zip" aria-label="Download Drop!sh for Mac 1.11, free ZIP for Intel and Apple silicon"><b>Mac 1.11</b><span>Intel + Apple silicon · ZIP</span></a>
+        <a href="/apps/Dropish.apk?v=1.10" download="Dropish.apk" aria-label="Download Drop!sh for Android 1.10, free APK"><b>Android 1.10</b><span>Android 10+ · APK</span></a>
+      </div>
+      <small>Free beta for macOS 12+ and Android 10+.<br>Apple hasn’t notarized the Mac app, so macOS may block it. <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noreferrer">Apple’s guide</a></small>
+      <p><strong>On Mac</strong> · Open the ZIP, then <span class="wordmark">Drop!sh</span>. Connect your unlocked phone with a USB data cable. Choose <strong>File transfer</strong> if asked and drag files either way.</p>
+      <p><strong>On Android</strong> · Install the APK and open it once. Choose <strong>Share → <span class="wordmark">Drop!sh</span></strong> to send files to your Mac’s Downloads folder.</p>
+      <p class="app-links"><a href="/apps/Quick-Start.txt?v=1.11" target="_blank" rel="noopener">Setup guide</a><a href="/apps/SHA256.txt?v=1.11" target="_blank" rel="noopener">Checksums</a><a href="/apps/Dropish-Source.zip?v=1.11" download="Dropish-Source.zip">USB source &amp; licenses</a></p>
+      <img class="artist" src="assets/shaney.png" width="48" height="40" alt="Shaney">
+    </div>
+    <div class="app-info" data-info="plunderer">
+      <img src="assets/plunderer.webp" width="116" height="116" alt="">
+      <p>Choose the songs and the fields you want to fix. Playlist Plunderer listens to each track and looks up the artist, title, album, year and genre.</p>
+      <div class="versions">
+        <a href="https://github.com/shaneyvincent/Playlist-Plunderer-2.0/releases/download/2.5/PlaylistPlundererV2.5.zip">Mac <span>Apple silicon</span></a>
+        <a href="https://github.com/shaneyvincent/Playlist-Plunderer-2.0/releases/download/2.5/PlaylistPlundererIntelV2.5.zip">Mac <span>Intel</span></a>
+        <a href="https://github.com/shaneyvincent/Playlist-Plunderer-2.0/releases/download/2.5/Playlist.Plunderer.Win.zip">Windows <span>10 / 11</span></a>
+      </div>
+      <small>Version 2.5 · macOS 13+ or Windows 10 / 11<br>On your Mac, choose About This Mac. M-series chips use Apple silicon.<br>Free mode has no time limit. Faster scans require a separate license. Recognition needs internet access.</small>
+      <p class="app-links"><a href="https://playlistplunderer.com/images/Playlist%20Plunderer%20Guide.pdf" target="_blank" rel="noopener noreferrer">User guide</a><a href="https://playlistplunderer.com/" target="_blank" rel="noopener noreferrer">App website</a></p>
+      <img class="artist" src="assets/shaney.png" width="48" height="40" alt="Shaney">
+    </div>
+  </dialog>
+  <dialog class="panel drawer" id="purchase" aria-labelledby="purchase-heading">
+    <div class="panel-top"><h2 id="purchase-heading">Checkout</h2><button class="close" type="button" data-close aria-label="Close checkout" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+    <form id="purchase-form" class="form">
+      <div id="order-summary"><p id="order-items"></p><div class="subtotal"><span>Subtotal</span><strong id="order-total"></strong></div></div>
+      <p id="terms"></p>
+      <label>Full name<input name="name" required autocomplete="name" maxlength="120"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+      <fieldset id="shipping">
+        <legend>Delivery address</legend>
+        <label>Street address<input name="address" autocomplete="shipping address-line1" required maxlength="180"></label>
+        <label>Apt, suite or unit (optional)<input name="unit" autocomplete="shipping address-line2" maxlength="90"></label>
+        <div class="pair">
+          <label>City<input name="city" autocomplete="shipping address-level2" required maxlength="90"></label>
+          <label>State or province<input name="region" autocomplete="shipping address-level1" maxlength="90"></label>
+        </div>
+        <div class="pair">
+          <label>Postal code<input name="postcode" autocomplete="shipping postal-code" required maxlength="24"></label>
+          <label>Country<input name="country" autocomplete="shipping country-name" required maxlength="90"></label>
+        </div>
+      </fieldset>
+      <label><span id="notes-label"></span><textarea name="notes" rows="4" maxlength="1600"></textarea></label>
+      <div hidden><input name="fax" tabindex="-1" autocomplete="off"></div>
+      <small>SHY uses your details to review and fulfill this order. Delivery details may be shared with the maker and carrier. Keep payment information out of this form.</small>
+      <p class="issue" role="alert" hidden></p>
+      <button type="submit" class="primary full" id="submit-order">Place order</button>
+      <button type="button" class="text-link" id="edit-cart">Back to cart</button>
+    </form>
+  </dialog>
+  <dialog class="panel drawer" id="receipt" aria-labelledby="receipt-title">
+    <div class="panel-top"><h2 id="receipt-title">Order status</h2><button type="button" class="close" data-close aria-label="Close order status" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="receipt-body">
+      <p id="confirmation" aria-live="polite"></p>
+      <div id="receipt-info" hidden>
+        <p id="receipt-number"></p>
+        <p id="receipt-items"></p>
+        <p id="receipt-price"></p>
+        <p id="receipt-tracking"></p>
+        <button type="button" id="invoice" class="primary full" hidden>Pay by card</button>
+        <p class="notice">Keep this private link to check your order.</p>
+        <button type="button" class="primary full" id="copy-receipt">Copy order link</button>
+        <button type="button" class="text-link" id="check-order">Refresh status</button>
+      </div>
+    </div>
+  </dialog>
+  <template id="entry">
+    <li class="line">
+      <button class="thumb" type="button" aria-label="View tee"></button>
+      <div class="line-content">
+        <div class="line-title"><h3></h3><span class="line-price"></span></div>
+        <p class="variant"></p>
+        <div class="line-tools">
+          <div class="quantity">
+            <button type="button" data-action="less"><svg class="icon"><use href="#minus"/></svg></button>
+            <span class="amount"></span>
+            <button type="button" data-action="more"><svg class="icon"><use href="#plus"/></svg></button>
+          </div>
+          <button type="button" class="remove text-link" data-action="remove">Remove</button>
+        </div>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
