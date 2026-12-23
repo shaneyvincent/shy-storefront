@@ -6,7 +6,8 @@
   --sky: #63c4f4;
   --gutter: clamp(24px,3.55vw,76px);
   --panel-pad: clamp(22px,3vw,40px);
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif:"Bodoni 72",Didot,"Times New Roman",Times,serif;
+  font-family:var(--serif);
   font-size: 100%;
   line-height: 1.35;
   background: white;
@@ -21,16 +22,16 @@ button,select {cursor:pointer;-webkit-tap-highlight-color:transparent;touch-acti
 button:focus-visible,select:focus-visible,input:focus-visible+span,[tabindex]:focus-visible {outline:2px solid #147ab4;outline-offset:4px}
 img,svg {display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 [hidden]{display:none!important}
-h1,h2,h3 {font-weight:500}
+h1,h2,h3 {font-weight:400}
 .icon {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.storefront {min-height:100svh;display:flex;flex-direction:column}
+.storefront {min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between}
 .masthead {
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
   padding:clamp(27px,4.7svh,58px) var(--gutter) 0;
 }
 .logo {grid-column:2;width:clamp(145px,12.5vw,210px);height:auto}
 .utility {display:flex;gap:10px;align-items:center;justify-content:center;min-height:44px;
-  font-size:0.938rem;letter-spacing:-.02em;font-weight:500;white-space:nowrap}
+  font-size:0.938rem;letter-spacing:-.02em;font-weight:400;white-space:nowrap}
 #bag-button {justify-self:end;gap:9px}
 #bag-button .icon {margin-bottom:3px;width:21px;height:21px}
 main {margin:auto 0;padding:clamp(20px,3.5svh,65px) 0 clamp(15px,2.5svh,55px)}
@@ -38,6 +39,7 @@ main {margin:auto 0;padding:clamp(20px,3.5svh,65px) 0 clamp(15px,2.5svh,55px)}
 .tile {display:block;width:clamp(305px,50svh,480px);margin-inline:auto}
 .picture {display:block;position:relative;aspect-ratio:1;width:100%;isolation:isolate;overflow:hidden;
   pointer-events:none;transition:transform .42s cubic-bezier(.23,.74,.28,1)}
+img.picture.front,img.picture.back {height:auto;object-fit:contain;background:white}
 .front,.back {background: white url(assets/cotton.webp) no-repeat;background-size:200% 100%}
 .back {background-position:100% 0}
 .print {position:absolute;top:27%;width:43%;left:28.7%;height:auto;mix-blend-mode:multiply;opacity:.96}
@@ -54,7 +56,7 @@ h1 {font-size:1.19rem;letter-spacing:-.03em;line-height:1.4}
 .price {display:block;font-size:1rem;letter-spacing:-.018em;margin-top:5px}
 .primary{display:flex;align-items:center;justify-content:space-between;gap:24px;
   color:white;background:var(--ink);min-height:48px;padding:0 19px;font-size:.9375rem;letter-spacing:-.015em;
-  transition:background .18s,color .18s;font-weight:500}
+  transition:background .18s,color .18s;font-weight:400}
 .primary .icon{width:17px;height:17px;stroke-width:1.8}
 #select {margin-top:21px;min-width:192px}
 .full {width:100%;min-height:51px}
@@ -132,7 +134,7 @@ legend,.pick-date label span {display:block;font-size:.92rem;margin-bottom:10px}
 .quantity button:disabled {opacity:.4;cursor:default}
 .remove {font-size:.875rem}
 .cart-bottom {margin-top:auto;padding-top:45px}
-.subtotal {font-weight:500;letter-spacing:-.025em;font-size:1.125rem}
+.subtotal {font-weight:400;letter-spacing:-.025em;font-size:1.125rem}
 .notice {margin:15px 0 20px;color:var(--muted)}
 .pick-date {display:grid;grid-template-columns:1.8fr 1fr;gap:10px;margin-top:28px}
 .pick-date select {width:100%;border:1px solid #bbb;padding:0 36px 0 14px;min-height:46px;
@@ -206,7 +208,7 @@ a:focus-visible{outline:2px solid #147ab4;outline-offset:4px}
   @keyframes shy-cue{from{opacity:0}to{opacity:1}}
 }
 .departments,footer .music{display:flex;align-items:center}
-.departments {gap:clamp(19px,2vw,38px);font-weight:500;white-space:nowrap}
+.departments {gap:clamp(19px,2vw,38px);font-weight:400;white-space:nowrap}
 .departments a,footer a,footer #custom {font-size:.9375rem;display:flex;align-items:center;min-height:44px}
 .departments a[aria-current],.app-links a,.versions a:hover,.departments a:hover,footer a:hover,footer #custom:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:0 max(18px,3svh,env(safe-area-inset-bottom))}
@@ -225,7 +227,7 @@ footer #custom{text-decoration:none;justify-self:start}
 .app-info img.dropish-banner{width:100%;height:auto;aspect-ratio:750/246;border-radius:16px;margin:0 auto 22px}
 .app-info p{margin-top:15px}
 .versions{margin:25px 0 18px;border-top:1px solid var(--rule)}
-.versions a{padding:17px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);font-weight:500}
+.versions a{padding:17px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);font-weight:400}
 .versions span,small{font-size:.886rem;line-height:1.5;color:var(--muted);font-weight:400}
 .app-links{display:flex;gap:20px;font-size:.9375rem}
 .bounce{position:relative;margin:0 0 38px}
@@ -241,7 +243,7 @@ footer #custom{text-decoration:none;justify-self:start}
 .form input:focus,.form textarea:focus,.form select:focus{outline:1px solid var(--ink);outline-offset:0}
 .form .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form fieldset{margin-top:26px;min-width:0}
-.form legend{font-size:1.04rem;font-weight:500;margin-bottom:12px}
+.form legend{font-size:1.04rem;font-weight:400;margin-bottom:12px}
 .form .primary{margin-top:20px}
 .form .primary:disabled{opacity:.55;cursor:wait}
 .form .issue{margin:15px 0;color:#9c2d19}
@@ -249,7 +251,7 @@ footer #custom{text-decoration:none;justify-self:start}
 #order-items{margin-bottom:16px;letter-spacing:-.022em}
 #terms,.receipt-body{margin:0 0 18px;line-height:1.5;letter-spacing:-.018em}
 #edit-cart{width:100%}
-#receipt-number{margin:26px 0 12px;padding-top:22px;border-top:1px solid var(--rule);font-size:1.15rem;font-weight:500}
+#receipt-number{margin:26px 0 12px;padding-top:22px;border-top:1px solid var(--rule);font-size:1.15rem;font-weight:400}
 #receipt-tracking{margin:12px 0;overflow-wrap:anywhere}
 #receipt-price{margin-top:8px}
 #invoice{margin:24px 0}
@@ -284,6 +286,24 @@ main:is([data-filter=all],[data-filter=apps]){
  padding-inline:var(--gutter)
 }
 main[data-filter=apps] .app .price{display:none}
+@media(min-width:760px){
+ main[data-filter=apps]{gap:clamp(26px,5vw,110px)}
+ main[data-filter=apps] .app{width:min(310px,27vw)}
+}
+.app-image[data-app=music-rack] img{border-radius:17%;box-shadow:0 0 0 1px #0001,0 4px 16px #0000000d}
+.app-info img.rack-banner{width:100%;aspect-ratio:1024/148;margin:8px auto 24px}
+[data-info=music-rack] .versions{border:none;margin:22px 0 10px}
+[data-info=music-rack] .versions a{color:white;background:#161819;gap:8px;flex-wrap:wrap;padding:15px 16px;border:0;border-radius:12px}
+[data-info=music-rack] .versions a:hover{background:#263438;text-decoration:none}
+[data-info=music-rack] .versions span{color:#60f2ef}
+.rack-screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.8vw,13px);margin:24px 0}
+.rack-screens a{cursor:zoom-in;border-radius:6px}
+.rack-screens span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.9rem;margin-top:9px}
+.rack-screens .icon{width:15px;height:15px;stroke-width:1.7}
+/* Only the Android system bars sit outside this frame. */
+.app-info .rack-screens img{width:100%;height:auto;aspect-ratio:1078/1906;object-fit:cover;object-position:50% 33.3333%;margin:0;border-radius:6px;box-shadow:0 0 0 1px #12121220,0 3px 9px #12121212}
+.rack-screens a:is(:hover,:focus-visible) img{box-shadow:0 0 0 2px var(--sky)}
+.rack-screens a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
 main[data-filter=all]{
  --col: min(29vw,420px);
  --space: min(var(--col),41svh);
@@ -333,7 +353,7 @@ footer p .artist{display:inline-block;margin:0 0 0 5px;vertical-align:middle;wid
 [data-info=dropish] .versions a{padding:14px 17px;border:0;gap:10px;border-radius:12px}
 [data-info=dropish] .versions a::before{content:"";width:22px;height:22px;flex:none;background:url("assets/drop.svg") center/contain no-repeat}
 [data-info=dropish] .versions span{color:#97dafe;margin-left:auto;text-align:right}
-[data-info=dropish] .versions b{font-weight:600;white-space:nowrap}
+[data-info=dropish] .versions b{font-weight:400;white-space:nowrap}
 [data-info=dropish] .versions a:hover{text-decoration:none}
 [data-info=dropish] .versions a:focus-visible{outline:3px solid #2281af;outline-offset:2px}
 [data-info=dropish] small a{text-decoration:underline;text-underline-offset:3px}
@@ -355,7 +375,7 @@ main[data-filter=art-pieces] #select{min-width:0;max-width:100%;gap:10px;padding
 .sold-stamp{position:absolute;width:108%;max-width:none;color:#861735;opacity:.91;filter:drop-shadow(0 0 1px white);transform:rotate(-29deg);pointer-events:none}
 :is(#works,#lead-works) button{min-width:0;text-align:center}
 :is(#works,#lead-works) img{width:100%;aspect-ratio:1;object-fit:contain}
-:is(#works,#lead-works) strong{display:block;font-weight:500;font-size:1rem;text-wrap:balance}
+:is(#works,#lead-works) strong{display:block;font-weight:400;font-size:1rem;text-wrap:balance}
 :is(#works,#lead-works) span,#work-info{display:block;color:var(--muted);font-size:.9375rem;margin-top:5px}
 :is(#works,#lead-works) button:hover strong{text-decoration:underline;text-underline-offset:4px}
 #work-detail{width:min(94vw,780px);padding-bottom:28px;text-align:center}
@@ -367,8 +387,8 @@ main[data-filter=art-pieces] #select{min-width:0;max-width:100%;gap:10px;padding
 @media(max-width:700px){main[data-filter=art-pieces]{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 20px}:is(#works,#lead-works) strong,main[data-filter=art-pieces] h1{font-size:.94rem}}
 #work-detail .views:not(:has(button:not([hidden]))){display:none}
 :is(#works,#lead-works) h2{grid-column:1/-1;font-size:1.15rem;letter-spacing:-.025em;text-align:center;margin:26px 0 -15px}
-:is(#works,#lead-works) .unavailable,#work-info .unavailable{color:#861735;font-weight:700}
-#work-info strong{font-weight:500}
+:is(#works,#lead-works) .unavailable,#work-info .unavailable{color:#861735;font-weight:400}
+#work-info strong{font-weight:400}
 :is(#works,#lead-works) .tee-preview,.tee-preview{position:relative;display:block;width:100%;aspect-ratio:1;margin:0}
 #tee-detail{width:min(88vw,48svh,485px);margin:auto}
 main[data-filter=all] .work-thumbnail .tee-preview img,:is(#works,#lead-works) .tee-preview img,.tee-preview img{position:absolute;left:30%;top:51%;transform:translateY(-50%);width:40%;height:auto;aspect-ratio:1;object-fit:cover;mix-blend-mode:multiply}
@@ -377,8 +397,8 @@ main[data-filter=all] .work-thumbnail .tee-preview img,:is(#works,#lead-works) .
 #tee-options button[aria-pressed=true]{background:#daf1ff;border-color:#439bd2}
 #work-buy:disabled{background:#eee;color:#555;cursor:default}
 
-:is(#works,#lead-works) .low-stock,#work-info .low-stock{color:#a64209;font-weight:500}
-:is(#works,#lead-works) h2{font-size:1.35rem;font-weight:500}
+:is(#works,#lead-works) .low-stock,#work-info .low-stock{color:#a64209;font-weight:400}
+:is(#works,#lead-works) h2{font-size:1.35rem;font-weight:400}
 :is(#works,#lead-works) h3{grid-column:1/-1;font-weight:400;font-size:1rem;color:var(--muted);text-align:center;margin:-34px 0 -15px}
 @media(max-width:360px){.departments{gap:11px}}
 @media(min-width:761px) and (max-width:890px){.departments{gap:12px}.departments a{font-size:.875rem}}
@@ -406,7 +426,7 @@ main[data-filter=all] :is(.tile,.app-image,.work-thumbnail){
 main[data-filter=all] article[data-collection] button{width:100%}
 main[data-filter=all] .work-thumbnail img{width:100%;height:100%;aspect-ratio:1;object-fit:contain}
 main[data-filter=all] .work-thumbnail{margin-bottom:18px}
-main[data-filter=all] article strong{display:block;font-size:clamp(1rem,1.5vw,1.21rem);font-weight:500;letter-spacing:-.03em;line-height:1.4}
+main[data-filter=all] article strong{display:block;font-size:clamp(1rem,1.5vw,1.21rem);font-weight:400;letter-spacing:-.03em;line-height:1.4}
 main[data-filter=all] .unavailable{display:block;color:#861735;font-size:.9375rem;margin-top:4px}
 #carousel-controls button{position:absolute;top:calc(50% - 27px);transform:translateY(-50%);width:clamp(46px,5vw,80px);height:56px;display:grid;place-items:center}
 #carousel-controls .icon{width:28px;height:28px;stroke-width:1.4}
@@ -425,7 +445,7 @@ main[data-filter=all] .unavailable{display:block;color:#861735;font-size:.9375re
 }
 @media(max-width:360px){.departments{gap:9px}.departments a{font-size:.84rem}}
 
-main .work-thumbnail .tee-preview img[src^="/kirboo/"]{aspect-ratio:auto!important;object-fit:contain!important}
+main .work-thumbnail .tee-preview img[data-artwork^="/kirboo/"]{aspect-ratio:auto!important;object-fit:contain!important}
 
 /* Three shared tracks per row keep titles, images and prices aligned. */
 main[data-filter=art-pieces]{
@@ -440,15 +460,15 @@ main[data-filter=art-pieces]>.product,:is(#works,#lead-works)>button{
 main[data-filter=art-pieces] .caption{display:contents}
 main[data-filter=art-pieces] #select{display:none}
 main[data-filter=art-pieces] h1,:is(#works,#lead-works)>button strong{
-  grid-row:1;align-self:end;font-size:1rem;line-height:1.28;letter-spacing:-.015em;
-  text-wrap:balance;padding-bottom:14px
+  grid-row:2;align-self:start;font-size:1.12rem;line-height:1.25;letter-spacing:normal;
+  text-wrap:balance;padding-top:14px
 }
 main[data-filter=art-pieces] .tile,:is(#works,#lead-works)>button .work-thumbnail{
-  grid-row:2;display:grid;place-items:center;margin:0;width:100%;aspect-ratio:1
+  grid-row:1;display:grid;place-items:center;margin:0;width:100%;aspect-ratio:1
 }
 :is(#works,#lead-works)>button .tee-preview{margin:0}
 main[data-filter=art-pieces] .price,:is(#works,#lead-works)>button>span:last-child{
-  grid-row:3;margin:0;padding-top:12px;align-self:start;font-size:.92rem;line-height:1.35;letter-spacing:-.01em
+  grid-row:3;margin:0;padding-top:4px;align-self:start;font-size:.92rem;line-height:1.35;letter-spacing:-.01em
 }
 :is(#works,#lead-works)>h2,:is(#works,#lead-works)>h3{margin:0;padding:24px 0 0;border-top:1px solid #e9e9e9}
 :is(#works,#lead-works)>h3{padding-bottom:30px}
@@ -457,7 +477,7 @@ main[data-filter=art-pieces] .price,:is(#works,#lead-works)>button>span:last-chi
 main[data-filter=art-pieces] .product:hover h1{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){
   main[data-filter=art-pieces]{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:5vw;column-gap:5vw}
-  main[data-filter=art-pieces] h1,:is(#works,#lead-works)>button strong{font-size:.91rem;padding-bottom:10px}
+  main[data-filter=art-pieces] h1,:is(#works,#lead-works)>button strong{font-size:1rem;padding-top:10px}
   main[data-filter=art-pieces] .price,:is(#works,#lead-works)>button>span:last-child{font-size:.83rem;padding-top:9px}
 }
 main[data-filter=music]{width:100%;padding:clamp(32px,6vh,76px) var(--gutter)}
@@ -465,7 +485,7 @@ main[data-filter=music]{width:100%;padding:clamp(32px,6vh,76px) var(--gutter)}
 #records h1{font-size:clamp(1.5rem,2vw,2rem);letter-spacing:-.035em}
 #sleeves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px);max-width:750px;margin:32px auto 0}
 #sleeves a{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:13px}
-#sleeves strong{font-weight:500;align-self:end}
+#sleeves strong{font-weight:400;align-self:start}
 #sleeves a:hover strong,#release a{text-decoration:underline;text-underline-offset:4px}
 #records img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
 #sleeves span,#release p{color:var(--muted);font-size:.94rem}
@@ -488,10 +508,19 @@ footer .shop-contact{display:flex;align-items:center;justify-self:start;gap:clam
 @media(max-width:420px){footer .shop-contact{gap:10px}footer{grid-template-columns:auto auto}footer .shop-contact a,footer #custom,footer .music{font-size:.8rem}}
 
 footer .shy-instagram{gap:6px;justify-content:center;min-width:28px}
+footer .social-icon{min-width:28px;justify-content:center}
+footer .social-icon:hover{color:#366e8a}
 @media(max-width:970px){footer .shy-instagram span{display:none}}
 @media(max-width:760px){footer .shop-contact{gap:12px}footer{grid-template-columns:auto auto}}
 @media(max-width:430px){footer .shop-contact{gap:8px}footer .music{gap:4px}}
 @media(max-width:370px){footer .music svg{display:none}footer .shop-contact{gap:5px}footer #custom,footer .shop-contact a,footer .music{font-size:12px}}
+@media(max-width:485px){
+  .storefront>footer{grid-template-columns:minmax(0,1fr) auto;row-gap:0;column-gap:8px}
+  footer .shop-contact{grid-column:1/-1;justify-self:stretch;justify-content:space-between;flex-wrap:wrap}
+  footer .shop-contact .social-icon,footer .shop-contact .shy-instagram{min-width:36px}
+  footer p{grid-column:1;justify-self:start;text-align:left}
+  footer .music{grid-column:2;grid-row:2}
+}
 
 /* Keep the complete, tall ROBGETA silhouette within the chest print area. */
 .tee-preview.robgeta-print img{width:24%!important;left:38%!important;top:48%!important;aspect-ratio:auto!important;object-fit:contain!important}
@@ -522,7 +551,8 @@ footer .shy-instagram{gap:6px;justify-content:center;min-width:28px}
   .robgeta-gallery .icon{width:21px;height:21px}
 }
 
-.tee-preview[data-color=Black]{background-image:url(/assets/black-tee.webp);background-size:contain}
+.tee-preview{background:#fff var(--light-tee) center / contain no-repeat;isolation:isolate}
+.tee-preview[data-color=Black]{background-image:var(--dark-tee)}
 .tee-preview[data-color=Black] img{mix-blend-mode:normal!important}
 .tee-preview img[data-cutout]{mask-size:100% 100%;-webkit-mask-size:100% 100%;width:48%!important;left:26%!important}
 .tee-preview img[data-cutout=errl]{top:55%!important}
@@ -545,7 +575,7 @@ footer .shy-instagram{gap:6px;justify-content:center;min-width:28px}
 .slide-track>div>img{width:100%;height:100%;object-fit:contain;min-height:0}
 .slide-track>div{grid-template:100% / 100%}
 .slide-track .tee-preview{width:min(48svh,86vw,500px)}
-.slide-track .tee-preview img[src^="/kirboo/"]{aspect-ratio:auto;object-fit:contain}
+.slide-track .tee-preview img[data-artwork^="/kirboo/"]{aspect-ratio:auto;object-fit:contain}
 .slide-track>div>.solo-print{height:auto;width:auto;object-fit:cover;mask-size:100% 100%;-webkit-mask-size:100% 100%}
 .slide-track>div>.solo-print[data-cutout]{aspect-ratio:1;width:min(48svh,86vw,500px)}
 .solo-print[data-cutout=frog]{transform:translateX(12%)}
@@ -581,3 +611,95 @@ main[data-filter=all] .work-thumbnail .tee-preview.shy-print img{
 #release li+li{margin-top:.36rem}
 #release li::marker{color:var(--muted)}
 #release img{justify-self:center}
+
+#sleeves .work-thumbnail{position:relative;display:grid;place-items:center}
+#records .unavailable{color:#861735;font-weight:400}
+main[data-filter=all] article[data-kind=music] a{width:100%;display:flex;flex-direction:column;align-items:center}
+main[data-filter=all] article[data-kind=music] .work-thumbnail{order:-1;width:min(100%,41svh)}
+main[data-filter=all] article[data-kind=music] a>span{font-size:.9375rem;color:var(--muted)}
+main[data-filter=all] article[data-kind=music] .unavailable{display:inline;font-weight:400}
+
+html{scroll-padding-top:var(--site-header-height,0px);scroll-padding-bottom:var(--site-footer-height,0px)}
+.storefront>footer{position:sticky;bottom:0;z-index:19;flex:none;background:white}
+@media(max-height:500px){
+  .storefront>footer{row-gap:0;padding-bottom:env(safe-area-inset-bottom)}
+}
+#site-header{position:sticky;top:0;z-index:20;flex:none;background:white}
+#art-menu{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:0 clamp(12px,4vw,44px);padding:4px 6px;
+  font-size:clamp(.875rem,2vw,1rem);background:white;border-bottom:1px solid #eee
+}
+#art-menu a{display:flex;align-items:center;min-height:44px}
+
+#art-menu a:hover,#art-menu a:focus-visible{text-decoration:underline;text-underline-offset:5px}
+#lead-works>#art-t-shirts{border:0;padding:0 0 24px;margin:0;grid-column:1/-1}
+main[data-filter=art-pieces]>.product{grid-column:2}
+#works>.pizza-divider{grid-column:1/-1;width:100%;margin:0 0 var(--rhythm);border:0;border-top:1px solid #dedede}
+#works>h2,#art-t-shirts{scroll-margin-top:10px}
+@media(max-width:700px){
+ main[data-filter=art-pieces]>.product{grid-column:1/-1;justify-self:center;width:min(62vw,300px)}
+}
+#work-detail #editions:has(select){display:flex;gap:10px;padding-top:12px} #editions select{font:inherit;font-size:1rem;color:inherit;background:white;border:1px solid #999;border-radius:6px;padding:10px;max-width:100%}
+
+.stock-note{display:block;margin-top:4px;color:#a11730;font-size:.9rem;line-height:1.25;font-weight:400;letter-spacing:normal}
+
+#work-detail .panel-top,#robgeta .panel-top{justify-content:flex-end;padding-block:4px}
+#robgeta-title,#work-title{margin:15px var(--panel-pad) 0;text-align:center;font:400 1.35rem/1.2 var(--serif);letter-spacing:normal;color:black}
+#work-info{margin-top:6px}
+#work-info:empty{display:none}
+main article h1,main article strong,#works button strong,#lead-works button strong,#item-heading,#app-name{color:black;letter-spacing:normal}
+#site-header a,#bag-button,main article strong,main article h1{letter-spacing:normal}
+#sleeves .work-thumbnail{grid-row:1}
+.sold-stamp{filter:drop-shadow(0 0 1px white) drop-shadow(0 0 .5px white)}
+.license-offer .primary,.support-app .primary{width:100%;font-size:1rem}
+.license-offer small,.support-app small{display:block;margin:10px 0 12px}
+.support-app{margin:14px 0 20px}
+.support-app summary{cursor:pointer;list-style:none;text-align:center;padding:10px;border:1px solid var(--ink);line-height:1.4}
+.support-app summary::-webkit-details-marker{display:none}
+.support-app summary:hover,.support-app[open] summary{background:#f5f5f5}
+.support-app summary:focus-visible{outline:2px solid #147ab4;outline-offset:3px}
+.support-app label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.support-app input{font:inherit;border:1px solid #999;padding:9px;width:48%;min-width:0;background:white;color:black}
+.support-app .primary{justify-content:center}
+.app-info .primary:disabled{opacity:.6;cursor:wait}
+.app-info .app-payment-error{color:#861735;margin-bottom:12px}
+
+footer .shy-links{display:inline-flex;min-height:0;vertical-align:middle}
+footer .shy-links:hover .artist{opacity:1}
+#records>h1 a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* Apps stay paired on smaller laptops and form a single row on wide screens. */
+main[data-filter=apps] .app .primary{max-width:100%}
+.app-info .app-links{flex-wrap:wrap;gap:10px 18px}
+@media(min-width:761px){
+ main[data-filter=apps]{display:grid;grid-template-columns:repeat(2,minmax(0,310px));gap:56px clamp(24px,5vw,88px);justify-content:center}
+ main[data-filter=apps] .app{width:100%}
+}
+@media(min-width:1100px){
+ main[data-filter=apps]{grid-template-columns:repeat(4,minmax(0,310px));column-gap:clamp(20px,2.8vw,60px)}
+ main[data-filter=apps] .app-image{width:min(100%,clamp(170px,17vw,246px))}
+}
+
+/* The print medium stays within Printables so Art Pieces keeps three anchors. */
+#works>#art-prints{display:flex;justify-content:center;align-items:center;gap:clamp(24px,5vw,48px);padding-bottom:10px}
+#art-prints button{font:inherit;color:inherit;padding:9px 0;border-bottom:1px solid transparent}
+#art-prints button:is(:hover,:focus-visible,[aria-expanded=true],[aria-pressed=true]){border-color:currentColor}
+#print-menu{grid-column:1/-1;display:flex;justify-content:center;padding:0 0 20px}
+#print-menu[hidden],#print-menu [hidden]{display:none}
+#print-menu select{width:min(260px,90%)}
+#print-menu select,#work-detail #editions select{color:#151515;background:white;border:1px solid #c9c9c9;border-radius:3px;font:400 1rem var(--serif);padding:10px 7px;min-height:44px;max-width:100%}
+#print-menu label[hidden],#work-detail #editions label[hidden]{display:none}
+#work-detail.reproduction #work-photo{max-height:min(32svh,340px)}
+#work-detail.reproduction #editions{display:grid;width:min(90%,550px);grid-template-columns:1fr 1fr;gap:12px 16px;align-items:start}
+#work-detail.reproduction #editions label{display:grid;gap:5px;min-width:0;font-size:.9rem;color:#525252;text-align:left}
+#work-detail.reproduction #editions select{width:100%;min-width:0}
+#work-detail.reproduction #editions p{grid-column:1/-1;font-size:.9rem;line-height:1.4;color:#565656;margin:0}
+#work-detail.reproduction #work-info{color:#111;font:400 1.18rem var(--serif)}
+#work-detail.reproduction #work-buy{margin-top:16px}
+#work-detail #editions:not([hidden]){justify-content:center}
+#work-detail #editions:has(label[hidden]) label:first-child{grid-column:1/-1}
+@media(max-width:650px){
+ #art-prints button{min-height:44px}
+ #work-detail.reproduction #editions label:nth-child(-n+2){grid-column:1/-1}
+}

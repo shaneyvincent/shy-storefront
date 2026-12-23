@@ -6,7 +6,7 @@ const renderMusic=(()=>{
       art:'/music/make-it-with-you-edit.webp',subtitle:'Bruv · Subscriber exclusive',
       url:'https://00bruv.bandcamp.com/track/make-it-with-you-edit',
       post:'https://www.instagram.com/p/DZd4e9Ds2Ts/',label:'Soul Clap Records · Subscriber exclusive'},
-    {id:'bruv-bootleg-001',name:'Bruv Bootleg 001',artist:'Bruv',date:'March 2026',
+    {id:'bruv-bootleg-001',name:'Bruv Bootleg 001',sold:true,home:true,artist:'Bruv',date:'March 2026',
       art:'/music/bootleg-001-a.webp',subtitle:'Bruv · Dubplate',
       post:'https://www.instagram.com/p/DWbrdHEjhou/?img_index=1',label:'2-step UK garage · 33 RPM · Four copies pressed',
       sides:[
@@ -33,8 +33,24 @@ const renderMusic=(()=>{
   function releaseLink(r){
     const a=el('a');
     a.href='#music/'+r.id;
-    a.append(el('strong',r.name),cover(r),el('span',r.subtitle||r.artist));
+    const art=el('div'),summary=el('span',r.subtitle||r.artist);
+    art.className='work-thumbnail';
+    art.append(cover(r));
+    const title=el('strong',r.name);
+    if(r.sold){
+      art.append($('#sold-stamp').content.cloneNode(true));
+      const status=el('b','Sold out');
+      status.className='stock-note';
+      title.append(status);
+    }
+    a.append(art,title,summary);
     return a;
+  }
+  for(const r of releases.filter(r=>r.home)){
+    const item=el('article');
+    Object.assign(item.dataset,{section:'home-only',kind:'music',home:'true'});
+    item.append(releaseLink(r));
+    $('main').append(item);
   }
   function external(name,url){
     const a=el('a',name);
@@ -80,6 +96,11 @@ const renderMusic=(()=>{
       back.href='#music';
       links.className='record-links';
       info.append(back,el('h1',r.name),el('p',r.artist),el('p',r.date),el('p',r.label));
+      if(r.sold){
+        const status=el('p','Sold out');
+        status.className='unavailable';
+        info.querySelector('h1').after(status);
+      }
       if(r.sides)info.append(dubplate(r,img));
       if(r.track){
         const player=el('iframe');

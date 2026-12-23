@@ -22,11 +22,11 @@ const tees = pizzaDabs.filter(w=>w.printable).map(source=>({
   id:'tee-'+source.id, source, released:source.released, title:source.title+' Tee', sold:false,price:shirt.priceCents/100
 }));
 // Display-only artwork stays separate from the order catalog.
-const robgeta={id:'robgeta',title:'ROBGETA',collection:'robgeta',shirtArt:'/robgeta/art.svg'};
+const robgeta={id:'robgeta',title:'ROBGETA',sold:true,restockable:true,collection:'robgeta',shirtArt:'/robgeta/art.webp'};
 // Only the two existing Kirboo designs keep their places when sold out.
 const kirbooIds=['Closeup-Hug','Closeup-Loop'];
 const isKirboo=w=>w.collection==='kirboo'&&kirbooIds.includes(w.id);
-const inFront=w=>!['robgeta','venom-stitch'].includes(w.id)&&(!w.sold||isKirboo(w));
+const inFront=w=>isKirboo(w)&&w.id==='Closeup-Hug';
 const clothing = [robgeta,...kirbooIds.map(id=>works.find(w=>isKirboo(w)&&w.id===id)).filter(Boolean),
   ...works.filter(w=>!isKirboo(w)&&['kirboo','shy'].includes(w.collection))];
 const robgetaDialog=$('#robgeta');
@@ -74,11 +74,155 @@ const whiteTee=losNegros.find(w=>w.id==='white');
 const stockLabel=work=>work.stock==null?'':' · XL · '+work.stock+' left';
 
 const originals = pizzaDabs.filter(w=>w.printable||w.artOnly);
-const workPrice = work => work.sold ? 'Sold out' : work.source ? price(1) : work.price ? '$'+work.price : 'Price on request';
-const workImage = (work,id) => work.collection==='archive'?'/archive/'+id+'.png':work.teePhoto&&id===work.id?work.teePhoto:work.collection==='los-negros'?'/los-negros/'+id+'.jpg':work.collection==='kirboo' ? '/kirboo/'+id+'.png' : '/paintings/'+id+'.jpg';
+const canvases=originals.filter(w=>!w.digitalPreview&&w.id!=='BZm092Kh5kT');
+// A print is quoted independently. Never pass the original's SKU or price to checkout.
+const prints=originals.map(w=>({
+  id:'print-'+w.id,title:w.title,details:'Art print',edition:'Reproduction',
+  original:w,sold:false,price:null,collection:w.collection
+}));
+const unavailableText = work => work.restockable ? 'Out of stock' : 'Sold out';
+// Prices are retail cents. Shipping and tax enter the final quote separately.
+const printShop=JSON.parse($('#reproduction-data').textContent);
+const formats=printShop.groups;
+const stickFormat=formats.find(g=>g.label==='Stickables');
+const stickerProducts=[...prints.map(p=>p.original),...printShop.extras].map(original=>({
+  id:'sticker-'+original.id,original,sticker:true,title:original.title.replace(/ Digital Print$/i,''),
+  collection:'stickables',sold:false
+}));
+let browseFormat=formats[0], printablesOpen=false;
+let stickerStyle=stickFormat.types[0];
+const formatOf=work=>work.sticker?stickFormat:browseFormat===stickFormat?formats[0]:browseFormat;
+const basePrice=group=>group===stickFormat?Math.min(...Object.values(stickerStyle.sizes)):Math.min(...group.types.flatMap(t=>Object.values(t.sizes)));
+function chooser(label,entries,initial){
+  const field=document.createElement('label'),select=document.createElement('select');
+  field.append(label,select);
+  select.setAttribute('aria-label',label);
+  for(const entry of entries)select.add(new Option(entry));
+  if(entries.includes(initial))select.value=initial;
+  return {field,select};
+}
+function printOptions(work,node,info,onChange){
+  let group=formatOf(work);
+  const isExtra=work.sticker&&printShop.extras.includes(work.original);
+  const type=chooser('Print type',(isExtra?[stickFormat]:formats).map(g=>g.label),group.label);
+  const finish=chooser('Finish',[]),size=chooser('Size in inches',[]),quantity=chooser('Quantity',Array.from({length:99},(_,i)=>String(i+1)));
+  const guidance=document.createElement('p'),note=document.createElement('p');
+  guidance.className='finish-help';
+  note.textContent='Shipping and applicable tax are quoted separately.';
+  node.append(type.field,finish.field,size.field,quantity.field,guidance,note);
+  info.replaceChildren();
+  info.setAttribute('aria-live','polite');
+  const replace=(control,values,initial)=>{
+    control.replaceChildren(...values.map(v=>new Option(v)));
+    if(values.includes(initial))control.value=initial;
+  };
+  function price(){
+    const style=group.types[finish.select.selectedIndex];
+    const inches=size.select.value,qty=Number(quantity.select.value),unit=style.sizes[inches];
+    const sticker=group===stickFormat,amount=totalFor(sticker?Math.round(style.costs[inches]*qty*120/100):qty*unit);
+    info.textContent=sticker?amount+' · '+(qty===1?'Single':qty+' of one design'):qty===1?amount:amount+' · '+totalFor(unit)+' each';
+    const edition=group.label+' · '+style.label+' · '+inches+'″';
+    $('#work-buy').textContent=(sticker?'Request stickers':'Request print')+' · '+amount;
+    const hint={
+      'Die-cut vinyl':'White vinyl cut to the outline of the design.',
+      'Kiss-cut vinyl':'Peel the vinyl design off a square backing.',
+      'Sticker sheet':'Multiple stickers on one sheet. Quantity counts sheets.',
+      'Bumper sticker':'A wide, horizontal sticker.'
+    };
+    guidance.textContent=sticker?hint[style.label]+' US delivery only.':group.label==='Peel & stick'?'Removable wall art. For small stickers choose Stickables.':'';
+    guidance.hidden=!guidance.textContent;
+    onChange({edition,pricedPrint:true,title:work.title+' · '+edition+' × '+qty+' · '+amount,
+      reproduction:{design:work.original.id,material:group.label,finish:style.label,inches,quantity:qty}});
+  }
+  function sizes(){
+    const v=group.types[finish.select.selectedIndex],keys=Object.keys(v.sizes);
+    replace(size.select,keys,size.select.value||(group===stickFormat?'3×3':'8×10'));
+    price();
+  }
+  function options(){
+    group=formats.find(g=>g.label===type.select.value);
+    const keepQty=quantity.select.value;
+    const numbers=Array.from({length:99},(_,i)=>i+1);
+    const packs=group===stickFormat;
+    const choices=packs?[1,5,10,...numbers.filter(n=>![1,5,10].includes(n))]:numbers;
+    quantity.select.replaceChildren(...choices.map(n=>new Option(packs&&n===1?'Single':packs&&(n===5||n===10)?'Pack of '+n:String(n),String(n))));
+    quantity.select.value=keepQty;
+    replace(finish.select,group.types.map(v=>v.label),packs?stickerStyle.label:finish.select.value);
+    finish.field.hidden=group.types.length===1;
+    sizes();
+  }
+  type.select.onchange=options;
+  finish.select.onchange=sizes;
+  size.select.onchange=quantity.select.onchange=price;
+  options();
+}
+function formatMenu(){
+  const heading=archive.querySelector('#art-prints');
+  const paper=document.createElement('button'),stickers=document.createElement('button');
+  paper.type=stickers.type='button';
+  paper.textContent='Printables';
+  stickers.textContent='Stickables';
+  heading.replaceChildren(paper,stickers);
+  const toolbar=document.createElement('div');
+  toolbar.id='print-menu';
+  const media=document.createElement('select');
+  media.setAttribute('aria-label','Print type');
+  media.id='print-medium';
+  paper.setAttribute('aria-controls',media.id);
+  for(const group of formats)if(group!==stickFormat)media.add(new Option(group.label));
+  const cuts=document.createElement('select');
+  cuts.id='sticker-type';
+  cuts.setAttribute('aria-label','Sticker type');
+  stickers.setAttribute('aria-controls',cuts.id);
+  const labels={'Die-cut vinyl':'Die-cut','Kiss-cut vinyl':'Kiss-cut','Bumper sticker':'Bumper stickers','Sticker sheet':'Sticker sheets'};
+  for(const {label} of stickFormat.types)cuts.add(new Option(labels[label]||label,label));
+  cuts.onchange=()=>{
+    stickerStyle=stickFormat.types[cuts.selectedIndex];
+    update();
+  };
+  toolbar.append(media,cuts);
+  function update(){
+    const isSticker=browseFormat===stickFormat;
+    toolbar.hidden=!printablesOpen;
+    media.hidden=isSticker||!printablesOpen;
+    cuts.hidden=!printablesOpen||!isSticker;
+    cuts.value=stickerStyle.label;
+    if(!isSticker)media.value=browseFormat.label;
+    paper.setAttribute('aria-expanded',String(!media.hidden));
+    stickers.setAttribute('aria-expanded',String(!cuts.hidden));
+    for(const card of archive.querySelectorAll('[data-repro]'))card.remove();
+    if(!printablesOpen)return;
+    const cards=(isSticker?stickerProducts:prints).map(item=>{
+      const card=makeWorkButton(item);
+      card.dataset.repro='true';
+      return card;
+    });
+    toolbar.after(...cards);
+  }
+  toolbar.refresh=update;
+  paper.onclick=()=>{location.hash='art-pieces/prints'};
+  stickers.onclick=()=>{location.hash='art-pieces/stickables'};
+  media.onchange=()=>setMenu(formats.find(group=>group.label===media.value));
+  archive.append(toolbar);
+  update();
+}
+function setMenu(group,open=true){
+  if(browseFormat===group&&printablesOpen===open)return;
+  printablesOpen=open;
+  browseFormat=group;
+  archive.querySelector('#print-menu')?.refresh();
+}
+const workPrice = work => work.original ? 'From '+totalFor(basePrice(formatOf(work))) : work.sold ? unavailableText(work) : work.source ? price(1,work.size) : work.price ? '$'+work.price : 'Price on request';
+const workImage = (work,id) => work.original?workImage(work.original,work.original.id):work.digitalPreview?work.digitalPreview:work.cover&&id===work.id?work.cover:work.collection==='archive'?'/archive/'+id+'.png':work.teePhoto&&id===work.id?work.teePhoto:work.collection==='los-negros'?'/los-negros/'+id+'.jpg':work.collection==='kirboo' ? '/kirboo/'+id+'.png' : '/paintings/'+id+'.jpg';
 function mockup(source){
   const layer=document.createElement('span'),print=new Image();
-  layer.className='tee-preview front';
+  layer.className='tee-preview';
+  // The fabric varies by design. The print and its gallery keep the same orientation.
+  const name=/^[a-zA-Z0-9_-]+$/.test(source.id)?source.id:'Closeup-Hug';
+  layer.style.setProperty('--light-tee','url("/garments/'+name+'-white.webp")');
+  if(source.shirtColors?.includes('Black')){
+    layer.style.setProperty('--dark-tee','url("/garments/'+name+'-black.webp")');
+  }
   layer.dataset.color=source.shirtColors?.[0]||'White';
   if(source.shirtMask){
     print.dataset.cutout=source.shirtMask;
@@ -87,9 +231,12 @@ function mockup(source){
   print.alt='';
   print.loading='lazy';
   if(source===robgeta)layer.classList.add('robgeta-print');
-  print.src=source.shirtArt
+  const artwork=source.shirtArt
     ? (source.shirtArt.startsWith('/')?source.shirtArt:'/kirboo/'+source.shirtArt)
     : workImage(source,source.printPhoto||source.id);
+  print.dataset.artwork=artwork;
+  print.src=/^\/(kirboo|paintings|robgeta)\//.test(artwork)
+    ? '/mockups/'+artwork.split('/').pop().split('.')[0]+'.webp' : artwork;
   if(source.collection==='shy')layer.classList.add('shy-print');
   if(source.printRatio)print.style.aspectRatio=source.printRatio;
   if(source.printPosition)print.style.objectPosition=source.printPosition;
@@ -140,11 +287,18 @@ function addPhoto(url,label){
 }
 function fillShirt(work){
   const source=work.source||work;
+  if(work.teePhoto&&work.shirtArt&&!work.source){
+    addPhoto(work.teePhoto,work.title);
+    addPhoto(work.shirtArt,work.title+' artwork');
+    for(const {src,label} of work.gallery||[])addPhoto(src,label);
+    return;
+  }
   if(work.source||work.shirtArt){
     const shirtView=mockup(source);
     addSlide(shirtView,work.title);
     if(work.source && source.shirtPortrait) addPhoto(source.shirtPortrait,source.title+' · black tee on Shaney');
     const print=shirtView.firstElementChild.cloneNode();
+    print.src=print.dataset.artwork;
     print.alt=source.title+' artwork';
     print.draggable=false;
     print.loading='eager';
@@ -160,6 +314,10 @@ function fillShirt(work){
     return shirtView;
   }
   addPhoto(workImage(work,work.id),work.title);
+  if(work.gallery){
+    for(const {src,label} of work.gallery)addPhoto(src,label);
+    return;
+  }
   if(work.design){
     addPhoto('/prints/sleasar-art.webp','Lil’ Sleasar · print detail');
     addPhoto(workImage(work,work.design),'Lil’ Sleasar · original Pizza Dabs artwork');
@@ -167,26 +325,39 @@ function fillShirt(work){
   else addPhoto('/prints/nintegro.webp','NINTEGRO64 artwork detail');
   for(const id of [work.alternate,...(work.extraPhotos||[])].filter(Boolean))addPhoto(workImage(work,id),work.title+' · alternate view');
 }
+// A Story can open on a sticker or a print. Keep the matching wearable one tap away.
+const shirtForSticker = new Map([
+  ['shy-king-kirboo','shy-king-kirboo'], ['king-kirboo','king-kirboo'],
+  ['robgeta','robgeta'], ['stitch-x-venom','stitch-x-venom'],
+  ['lil-sleasar','lil-sleasar-tee'], ['nintegro','los-negros-white-tee']
+]);
 function viewWork(work){
-  $('#work-title').textContent = work.title;
+  view.dataset.piece=work.id;
+  const title=$('#work-title');
+  title.textContent=work.title;
+  if(work.sold){
+    const note=document.createElement('small');
+    note.className='stock-note';
+    note.textContent=unavailableText(work);
+    title.append(note);
+  }
   const status=document.createElement('strong');
   status.textContent=workPrice(work)+(work.stock&&!work.sold?' · Only '+work.stock+' left':'');
   status.classList.toggle('low-stock',!!work.stock&&!work.sold);
   status.classList.toggle('unavailable',work.sold);
-  $('#work-info').replaceChildren(work.details ? work.details+' · ' : '',status);
+  $('#work-info').replaceChildren(...(work.sold?[work.details||'']:[work.details ? work.details+' · ' : '',status]));
   const editions=$('#editions');
   editions.replaceChildren();
-  editions.hidden=!originals.includes(work);
-  if(!editions.hidden){
-    for(const format of (work.id==='BZm092Kh5kT'?['Digital print']:['Digital print','Canvas reproduction'])){
+  editions.hidden=!work.original&&!originals.includes(work);
+  view.classList.toggle('reproduction',!!work.original);
+  let printRequest;
+  if(work.original){
+    printOptions(work,editions,$('#work-info'),order=>{printRequest=order});
+  }else if(!editions.hidden){
+    for(const [text,list] of [['Order a print',prints],['Order stickers',stickerProducts]]){
       const choice=document.createElement('button');
-      choice.type='button';
-      choice.className='text-link';
-      choice.textContent=format;
-      choice.onclick=()=>{
-        view.close();
-        startOrder(true,{edition:format,title:work.title+' · '+format});
-      };
+      choice.type='button';choice.className='text-link';choice.textContent=text;
+      choice.onclick=()=>viewWork(list.find(item=>item.original===work));
       editions.append(choice);
     }
   }
@@ -196,7 +367,7 @@ function viewWork(work){
   colors.replaceChildren();
   colors.hidden=!work.source?.shirtColors;
   let color=work.source?.shirtColors?.[0]||'White';
-  const isShirt=!!(work.source||work.shirtArt||work.teePhoto||(work.collection==='los-negros'&&work.alternate));
+  const isShirt=!!((work.collection==="archive"&&work.gallery)||work.source||work.shirtArt||work.teePhoto||(work.collection==='los-negros'&&work.alternate));
   teeTrack.replaceChildren();
   teeDots.replaceChildren();
   options.hidden=!work.source;
@@ -204,10 +375,20 @@ function viewWork(work){
   photo.hidden=isShirt;
   swap.hidden=isShirt||!work.alternate;
   const shirtPreview=isShirt?fillShirt(work):null;
-  const related=work.source||tees.find(t=>t.source===work);
-  link.hidden=!related;
-  link.textContent=work.source?'View original listing':'View T-shirt';
-  link.onclick=()=>{if(related)viewWork(related)};
+  const print=works.find(w=>w.digitalPreview&&w.id===work.design);
+  const art=work.original||work;
+  const shirtSlug=work.sticker&&shirtForSticker.get(art.id);
+  const related=print||work.source||tees.find(t=>t.source===art)||(art.digitalPreview&&pizzaShirts.find(w=>w.design===art.id));
+  link.hidden=!related&&!shirtSlug;
+  link.textContent=print?'View digital print':work.source?'View original listing':'View T-shirt';
+  link.onclick=()=>{
+    if(shirtSlug)location.hash='art-pieces/'+shirtSlug;
+    else if(related&&(print||art.digitalPreview)){
+      const slug=Array.from(pieceLinks).find(([,id])=>id===related.id)?.[0];
+      if(slug&&location.hash!=='#art-pieces/'+slug)location.hash='art-pieces/'+slug;
+      else viewWork(related);
+    }else if(related)viewWork(related);
+  };
   if(work.source){
 
     for(const name of work.source.shirtColors||[]){
@@ -226,14 +407,17 @@ function viewWork(work){
       colors.append(button);
     }
     options.replaceChildren();
+    status.setAttribute('aria-live','polite');
     for(const size of shirt.sizes){
       const button=document.createElement('button');
       button.type='button';
       button.textContent=size;
+      button.setAttribute('aria-label',size+' · '+price(1,size));
       button.setAttribute('aria-pressed','false');
       button.onclick=()=>{
         for(const b of options.children)b.setAttribute('aria-pressed',String(b===button));
         buy.disabled=false;
+        status.textContent=price(1,size);
         buy.textContent='Request shirt';
       };
       options.append(button);
@@ -251,12 +435,12 @@ function viewWork(work){
   }
   buy.disabled=!!work.source;
   buy.hidden=work.sold;
-  buy.textContent=work.source?'Select size':work.price?'Request purchase':'Request price';
+  if(!work.original)buy.textContent=work.source?'Select size':work.price?'Request purchase':'Request price';
   buy.onclick=work.sold?null:()=>{
     const size=$('[aria-pressed="true"]',options)?.textContent;
     if(work.source&&!size)return;
     view.close();
-    startOrder(true,work.source?{...work,size,color,title:work.title+' · '+color+' · '+size}:work);
+    startOrder(true,printRequest?printRequest:work.source?{...work,size,color,price:dogUnit(size)/100,title:work.title+' · '+color+' · '+size}:work);
   };
   show(view);
   if(isShirt){
@@ -274,14 +458,35 @@ async function refreshStock(){
     whiteTee.sold=remaining===0;
     archive.replaceChildren();
     if(!archive.hidden)renderArchive();
-    if(view.open&&$('#work-title').textContent===whiteTee.title)viewWork(whiteTee);
+    if(view.open&&view.dataset.piece===whiteTee.id)viewWork(whiteTee);
   }catch{/* Final stock is checked atomically when requesting the shirt. */}
 }
 const leadWorks=document.createElement('section');
 leadWorks.id='lead-works';
-leadWorks.setAttribute('aria-label','SHY shirts');
+leadWorks.innerHTML='<h2 id="art-t-shirts" tabindex="-1">Wearables</h2>';
+const siteHeader=$('#site-header');
+const siteFooter=$('.storefront>footer');
+const artMenu=$('#art-menu');
+function jumpToCategory(){
+  const sections=new Map([
+    ['wearables','t-shirts'],['printables','prints'],['stickables','prints'],['hangables','canvases'],
+    ['t-shirts','t-shirts'],['prints','prints'],['canvases','canvases'],['los-negros','los-negros']
+  ]);
+  const key=sections.get(location.hash.split('/')[1]);
+  if(!key)return;
+  const heading=document.getElementById('art-'+key);
+  if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+}
+function measureBars(){
+  document.documentElement.style.setProperty('--site-header-height',siteHeader.offsetHeight+'px');
+  document.documentElement.style.setProperty('--site-footer-height',siteFooter.offsetHeight+'px');
+}
+artMenu.addEventListener('click',e=>{
+  if(e.target.hash===location.hash){e.preventDefault();jumpToCategory();}
+});
 function showArchive(active){
-  archive.hidden=!active;
+  artMenu.hidden=archive.hidden=!active;
+  measureBars();
   if(!active){archive.remove();leadWorks.remove();return;}
   feed.insertBefore(leadWorks,feed.querySelector('.product'));
   // This separate section is always last and never enters the home shuffle.
@@ -311,20 +516,31 @@ function makeWorkButton(work){
   button.setAttribute('aria-haspopup','dialog');
   img.loading='lazy';
   img.alt='';
-  if(!work.source&&!work.shirtArt)img.src=workImage(work,work.id);
+  const composite=work.source||(!work.teePhoto&&work.shirtArt);
+  if(!composite)img.src=workImage(work,work.id);
   const thumbnail=document.createElement('span');
   thumbnail.className='work-thumbnail';
-  thumbnail.append(work.source||work.shirtArt?mockup(work.source||work):img);
-  if(work.sold)thumbnail.append($('#sold-stamp').content.cloneNode(true));
+  thumbnail.append(composite?mockup(work.source||work):img);
   name.textContent=work.title;
+  if(work.sold){
+    const stamp=$('#sold-stamp').content.cloneNode(true);
+    const note=document.createElement('small');
+    note.className='stock-note';
+    note.textContent=unavailableText(work);
+    stamp.querySelector('text').textContent=note.textContent.toUpperCase()+'!';
+    thumbnail.append(stamp);
+    name.append(note);
+  }
   button.append(thumbnail,name);
-  if(work===robgeta){
+  if(work.original){
+    label.textContent=workPrice(work);button.append(label);
+    button.onclick=()=>{location.hash='art-pieces/'+reproSlug(work)};
+  }else if(work===robgeta){
     button.onclick=()=>{location.hash=feed.dataset.filter+'/robgeta'};
   }else{
     label.textContent=workPrice(work)+(!work.sold?stockLabel(work):"");
     if(work.stock)label.className="low-stock";
-    if(work.sold)label.className="unavailable";
-    button.append(label);
+    if(!work.sold)button.append(label);
     button.onclick=()=>{
       if(work.shareImage&&feed.dataset.filter==='art-pieces'){
         history.pushState(null,'','/?piece='+encodeURIComponent(work.id));
@@ -338,47 +554,48 @@ function makeWorkButton(work){
 // A sold canvas never disables the associated tee.
 function catalogSections(){
   const featured=[...kirbooIds.map(id=>works.find(w=>isKirboo(w)&&w.id===id)),robgeta,
-    works.find(w=>w.id==='venom-stitch')].filter(Boolean);
-  const legacy=new Set(pizzaShirts.map(w=>w.design).filter(Boolean));
-  const rest=works.filter(w=>!featured.includes(w)&&!pizzaShirts.includes(w)&&!legacy.has(w.id)&&!losNegros.includes(w));
+    ...['venom-stitch','101-dalmatians-window','101-dalmatians-attic'].map(id=>works.find(w=>w.id===id))].filter(Boolean);
   const stockOrder=(a,b)=>Number(!!a.sold)-Number(!!b.sold)||newestFirst(a,b);
+  const otherClothing=works.filter(w=>!featured.includes(w)&&!originals.includes(w)&&!losNegros.includes(w));
   return [
-    {key:'new',items:[...featured,...rest.filter(w=>!w.sold&&!originals.includes(w))]},
-    {key:'tees',items:tees.filter(w=>!w.sold).sort(newestFirst)},
-    {key:'prints',title:'Paintings & prints',items:rest.filter(w=>!w.sold&&originals.includes(w))},
-    {key:'sold',title:'Sold out',items:[...rest,...tees].filter(w=>w.sold).sort(newestFirst)},
-    {key:'ln',title:'Los Negros',items:[...losNegros].sort(stockOrder),links:[
+    {key:'tees',items:[...featured,...[...tees,...otherClothing].sort(stockOrder)]},
+    {key:'prints',title:'Printables',items:prints},
+    {key:'canvases',title:'Hangables',items:[...canvases].sort(stockOrder)},
+    {key:'los-negros',title:'Los Negros',items:[...losNegros].sort(stockOrder),links:[
       ['EPK','https://losnegros.github.io/EPK/'],
       ['Bandcamp','https://losnegrosmusic.bandcamp.com/'],
-      ['Instagram','https://www.instagram.com/losnegrosmusic/']
+      ['Instagram','https://www.instagram.com/losnegrosmusic/'],
+      ['X','https://x.com/losnegrosmusic']
     ]},
-    {key:'pizza',title:'Pizza Pizza Toys',items:[...originals.filter(w=>legacy.has(w.id)),...pizzaShirts].sort(stockOrder),
-      links:[['Instagram','https://www.instagram.com/pizzapizzatoys/']]}
   ];
 }
 function renderArchive(){
-  leadWorks.replaceChildren();
+  const divider=document.createElement('hr');
+  divider.className='pizza-divider';
+  archive.append(divider);
   for(const {key,title,items,links} of catalogSections()){
     if(!items.length&&!links)continue;
     if(title){
       const heading=document.createElement('h2');
+      heading.id='art-'+key;
+      heading.tabIndex=-1;
       heading.textContent=title;
       archive.append(heading);
       if(links)collectionLinks(title,links);
       else heading.className='standalone-heading';
     }
-    const target=key==='new'?leadWorks:archive;
-    for(const work of items)target.append(makeWorkButton(work));
+    if(key==='prints'){formatMenu();continue}
+    for(const work of items)archive.append(makeWorkButton(work));
   }
 }
 function updateCheckout(){
-  if(selectedWork?.edition){
-    $('#terms').textContent=selectedWork.title+'. We’ll confirm the size, finish and total including shipping before payment.';
+  if(selectedWork?.edition||selectedWork?.digitalPreview){
+    $('#terms').textContent=selectedWork.title+'. We’ll confirm the size, finish, shipping and applicable tax before payment.';
     $('#submit-order').textContent='Request quote';
     return;
   }
   if(selectedWork===whiteTee){
-    $('#terms').textContent='White NINTEGRO64 tee · 1 × XL · $20 plus shipping. Your request sets aside one shirt. We’ll email the shipping cost before payment.';
+    $('#terms').textContent='White NINTEGRO64 tee · 1 × XL · '+price(1,'XL')+' plus shipping. Your request sets aside one shirt. We’ll email the shipping cost before payment.';
     $('#submit-order').textContent='Request one XL';
     return;
   }
@@ -397,14 +614,15 @@ function updateCheckout(){
   $('#terms').textContent=(mode?'Tell us what you’d like made. We’ll email you a quote before any payment.':now?'US shipping '+(fee?totalFor(fee):'included')+'. Review your total and pay securely on Stripe.':'We’ll confirm the total with shipping and applicable tax by email before you pay. Nothing is charged today.')+(config.cards==='test'?' Stripe is in test mode.':'');
   $('#submit-order').textContent=mode?'Request quote':now?'Continue to Stripe':'Send order request';
   $('#order-summary .subtotal span').textContent=now?'Total':'Shirts';
-  $('#order-total').textContent=!shirt.priceCents?price(1):totalFor(snapshot.reduce((n,i)=>n+i.qty*shirt.priceCents,0)+(now?fee:0));
+  $('#order-total').textContent=!shirt.priceCents?price(1):totalFor(snapshot.reduce((n,i)=>n+i.qty*dogUnit(i.size),0)+(now?fee:0));
 }
 orderForm.elements.country.oninput=updateCheckout;
-// Filter before shuffling so sold pieces never take up Home slots.
+// Home is curated separately from stock and category visibility.
 for(const work of clothing.filter(inFront)){
   const article=document.createElement('article');
   article.dataset.section='home-only';
   article.dataset.kind='shirt';
+  article.dataset.home='true';
   article.dataset.collection=work.collection;
   article.append(makeWorkButton(work));
   $('main').append(article);
@@ -417,10 +635,11 @@ const gallery=$$('main > [data-kind]').filter(item=>{
   }
   return true;
 });
+const home=gallery.filter(item=>item.dataset.home==='true');
 const groups=new Map();
-for(const item of gallery){
+for(const item of home){
   const kind=item.dataset.kind;
-  item.addEventListener("click",event=>{if(feed.dataset.filter==="all"&&!event.target.closest("button"))item.querySelector("button").click()});
+  item.addEventListener("click",event=>{if(feed.dataset.filter==="all"&&!event.target.closest("button,a"))item.querySelector("button,a")?.click()});
   if(!groups.has(kind))groups.set(kind,[]);
   groups.get(kind).push(item);
 }
@@ -434,27 +653,102 @@ function shuffle(list){
 // Deal one piece of each kind per round. Keep positions steady when closing a detail.
 const mixed=[];
 for(const group of groups.values())shuffle(group);
-while(mixed.length<gallery.length){
+while(mixed.length<home.length){
   const round=shuffle([...groups.values()].filter(group=>group.length).map(group=>group.pop()));
   if(round.length>1&&mixed.at(-1)?.dataset.kind===round[0].dataset.kind)round.push(round.shift());
   mixed.push(...round);
+}
+// Stable caption URLs include the format so original works and shirts open separately.
+const pieceLinks=new Map(Object.entries({
+  "lil-sleasar-tee": "BZm0ffAh2la",
+  "pizza-pizza-dabs": "BZZlFY3h84a",
+  "los-negros-purple-pocket-tee": "purple",
+  "los-negros-divided-tee": "duo",
+  "los-negros-oversized-sweatshirt": "sweat",
+  "los-negros-grey-v-neck": "grey",
+  "los-negros-baseball-tee": "baseball",
+  "los-negros-rojo-dad-cap": "rojo",
+  "los-negros-black-dad-cap": "negro",
+  "los-negros-white-tee": "white",
+  "everyone-threads-errl": "BZZZfJshW4q",
+  "strain1-strain2": "BZZbBIJhC6u",
+  "the-cat-with-the-sack": "BZZbLcLh3b9",
+  "oil-ocean-zone-sonic-the-headyhog": "BZZbr0_Bhjh",
+  "pride-jeans": "simba",
+  "simba-jeans": "simba",
+  "tokenoccio": "BZZasGGB9M2",
+  "2-stupid-dabs": "BZZbUi1hegB",
+  "but-dabs-none-of-my-business": "BZZb0miB7aI",
+  "one-big-individual": "BZZb83DhWhd",
+  "alice-in-wonderrland": "BZZcre8BnEt",
+  "otto-man-710-evergreen-terrace": "BZZkwxdhqZa",
+  "smoke-bong": "BZm092Kh5kT",
+  "dexters-slabratory": "BZm1LFjhwW6",
+  "everyone-threads-errl-tee": "tee-BZZZfJshW4q",
+  "strain1-strain2-tee": "tee-BZZbBIJhC6u",
+  "tokenoccio-tee": "tee-BZZasGGB9M2",
+  "2-stupid-dabs-tee": "tee-BZZbUi1hegB",
+  "but-dabs-none-of-my-business-tee": "tee-BZZb0miB7aI",
+  "one-big-individual-tee": "tee-BZZb83DhWhd",
+  "alice-in-wonderrland-tee": "tee-BZZcre8BnEt",
+  "otto-man-710-evergreen-terrace-tee": "tee-BZZkwxdhqZa",
+  "smoke-bong-tee": "tee-BZm092Kh5kT",
+  "dexters-slabratory-tee": "tee-BZm1LFjhwW6",
+  "every-dog-has-his-day-tee": "every-dog",
+  "bongo-window": "101-dalmatians-window",
+  "bongo-attic": "101-dalmatians-attic",
+  "101-dalmatians-window": "101-dalmatians-window",
+  "101-dalmatians-attic": "101-dalmatians-attic",
+  "jazz-window-print": "jazz-window-print",
+  "jazz-attic-print": "jazz-attic-print",
+  "stitch-x-venom": "venom-stitch",
+  "king-kirboo": "Closeup-Loop",
+  "shy-king-kirboo": "Closeup-Hug"
+}));
+function reproSlug(item){
+  const brand=item.original;
+  const originalSlug=Array.from(pieceLinks).find(([,id])=>id===brand.id)?.[0]||brand.id;
+  return (item.sticker?'stickable-':'print-')+originalSlug;
+}
+for(const item of [...prints,...stickerProducts]){
+  const key=reproSlug(item);
+  pieceLinks.set(key,item.id);
+  if(key.endsWith('-print'))pieceLinks.set(key.slice(0,-6),item.id);
 }
 function linkedPiece(){
   const id=new URLSearchParams(location.search).get('piece');
   return id&&works.find(w=>w.shareImage&&w.id===id);
 }
+function clearPieceHash(){
+  const slug=location.hash.slice('#art-pieces/'.length);
+  if(location.hash.startsWith('#art-pieces/')&&pieceLinks.has(slug)&&!product.open&&!view.open)
+    history.replaceState(null,'',slug.startsWith('stickable-')?'#art-pieces/stickables':slug.startsWith('print-')?'#art-pieces/prints':'/#art-pieces');
+}
+product.addEventListener('close',clearPieceHash);
 view.addEventListener('close',()=>{
+  clearPieceHash();
   if(linkedPiece()&&!location.hash)history.replaceState(null,'','/#art-pieces');
 });
 function route(){
-  const piece=!location.hash&&linkedPiece();
-  const key=piece?'art-pieces':location.hash.slice(1);
+  const shared=!location.hash&&linkedPiece();
+  const key=shared?'art-pieces':location.hash.slice(1);
   const [filter,appName]=key.split('/');
+  const itemId=filter==='art-pieces'&&pieceLinks.get(appName);
+  const piece=shared||(itemId&&[...works,...tees,...prints,...stickerProducts].find(w=>w.id===itemId));
+  if(filter==='art-pieces'){
+    if(appName==='stickables'||piece?.sticker)setMenu(stickFormat);
+    else if(appName==='printables')setMenu(formats[0],false);
+    else if(appName==='prints'||piece?.original)setMenu(browseFormat===stickFormat?formats[0]:browseFormat);
+    else if(!itemId)setMenu(formats[0],false);
+  }
+  if(itemId==='every-dog'){if(!product.open)openProduct()}
+  else if(product.open)product.close();
   const section=['apps','toys','art-pieces','music'].includes(filter)?filter:'all';
   if(feed.dataset.loaded!==section){
     feed.dataset.loaded=feed.dataset.filter=section;
     feed.setAttribute('aria-label',{'all':'Home','art-pieces':'Art Pieces','apps':'Apps','toys':'Toys','music':'Music'}[section]);
     const items=section==='art-pieces'?[...gallery].sort((a,b)=>newestFirst(a.dataset,b.dataset)):gallery;
+    if(section==='all')for(const item of gallery)item.hidden=true;
     for(const item of section==='all'?mixed:items){
       item.hidden=section!=='all'&&item.dataset.section!==section;
       feed.append(item);
@@ -464,8 +758,10 @@ function route(){
     $('.toys').hidden=section!=='toys';
     syncControls();
   }
+  if(!appName&&!shared)window.scrollTo(0,0);
+  if(section==='art-pieces'&&appName&&!itemId&&appName!=='robgeta')jumpToCategory();
   if(piece){
-    if(!view.open){
+    if(!view.open||view.dataset.piece!==piece.id){
       const card=$('[data-work="'+CSS.escape(piece.id)+'"]',leadWorks)||$('[data-work="'+CSS.escape(piece.id)+'"]',archive);
       card?.scrollIntoView({block:'center'});
       card?.focus({preventScroll:true});
@@ -479,9 +775,9 @@ function route(){
     if(a.hash==='#'+section)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
-  if(['all','apps'].includes(filter)&&['dropish','playlist-plunderer'].includes(appName)){
-    const app=appName==='dropish'?'dropish':'plunderer';
-    $('#app-name').textContent=app==='dropish'?'Drop!sh':'Playlist Plunderer';
+  if(['all','apps'].includes(filter)&&['dropish','music-rack','playlist-plunderer','key-boom'].includes(appName)){
+    const app=appName==='playlist-plunderer'?'plunderer':appName;
+    $('#app-name').textContent={dropish:'Drop!sh','music-rack':'Music Rack',plunderer:'Playlist Plunderer','key-boom':'Key-Boom'}[app];
     for(const panel of $$('[data-info]'))panel.hidden=panel.dataset.info!==app;
     show(getApp);
   }else if(getApp.open)getApp.close();
@@ -511,10 +807,17 @@ feed.addEventListener('keydown',event=>{
   movePiece(event.key==='ArrowRight'?1:-1);
 });
 new ResizeObserver(syncControls).observe(feed);
+const barObserver=new ResizeObserver(measureBars);
+barObserver.observe(siteHeader);
+barObserver.observe(siteFooter);
+siteHeader.addEventListener('click',e=>{
+  const link=e.target.closest('.departments a,.brand');
+  if(link&&link.hash===location.hash)window.scrollTo(0,0);
+});
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',()=>{if(!location.hash||view.open)route()});
 for(const button of $$('[data-app]')){
-  button.onclick=()=>{location.hash=feed.dataset.filter+'/'+(button.dataset.app==='dropish'?'dropish':'playlist-plunderer')};
+  button.onclick=()=>{location.hash=feed.dataset.filter+'/'+(button.dataset.app==='plunderer'?'playlist-plunderer':button.dataset.app)};
 }
 getApp.addEventListener('close',()=>{
   if(/^#(apps|all)\//.test(location.hash))history.replaceState(null,'','/#'+feed.dataset.filter);
@@ -542,16 +845,20 @@ function startOrder(custom,work=null){
   $('#purchase-heading').textContent=custom?'Custom order':'Checkout';
   $('#order-summary').hidden=custom;
   $('#order-items').textContent=shirt.title+' · '+subject(snapshot);
-  $('#order-total').textContent=price(snapshot.reduce((sum,item)=>sum+item.qty,0));
+  $('#order-total').textContent=totalFor(snapshot.reduce((sum,item)=>sum+item.qty*dogUnit(item.size),0));
   $('#shipping').disabled=$('#shipping').hidden=custom;
   $('#notes-label').textContent=custom?'What would you like made?':'Custom details or notes (optional)';
   orderForm.elements.notes.required=custom;
-  orderForm.elements.notes.maxLength=work?.edition?1600-work.title.length-3:1600;
+  orderForm.elements.notes.maxLength=work?.edition&&!work?.reproduction?1600-work.title.length-3:1600;
   orderForm.elements.notes.placeholder=custom?'Piece, size, quantity, destination and timing':'';
-  if(work?.edition){
-    $('#purchase-heading').textContent=work.edition;
+  if(work?.edition||work?.digitalPreview){
+    $('#purchase-heading').textContent=work.edition||work.title;
     $('#notes-label').textContent='Size, quantity and delivery location';
     orderForm.elements.notes.placeholder='Dimensions and units, quantity, city, postal code and country';
+    if(work.pricedPrint){
+      $('#notes-label').textContent='Delivery location and any special requests';
+      orderForm.elements.notes.placeholder='City, postal code and country';
+    }
   }else if(work){
     $('#purchase-heading').textContent=work.source?'Checkout':work.price?'Request purchase':'Request price';
     $('#notes-label').textContent='Delivery city, postal code and country';
@@ -579,7 +886,7 @@ orderForm.onsubmit=async event=>{
   if(mode&&!field.notes.value.trim()){field.notes.focus();return}
   const shipping={};
   for(const key of ['address','unit','city','region','postcode','country'])shipping[key]=mode?'':field[key].value.trim();
-  const payload={workId:selectedWork?.id,workSize:selectedWork?.size,workColor:selectedWork?.color,category:mode?'Custom':'Tee',items:snapshot,shipping,notes:(selectedWork?.edition?selectedWork.title+' · ':'')+field.notes.value.trim(),email:field.email.value.trim(),name:field.namedItem('name').value.trim(),fax:field.fax.value};
+  const payload={reproduction:selectedWork?.reproduction,workId:selectedWork?.id,workSize:selectedWork?.size,workColor:selectedWork?.color,category:mode?'Custom':'Tee',items:snapshot,shipping,notes:(selectedWork?.edition&&!selectedWork?.reproduction?selectedWork.title+' · ':'')+field.notes.value.trim(),email:field.email.value.trim(),name:field.namedItem('name').value.trim(),fax:field.fax.value};
   const json=JSON.stringify(payload);
   if(previousPayload!==json){requestKey=crypto.randomUUID(); previousPayload=json}
   const submit=$('#submit-order'), text=submit.textContent;
@@ -671,3 +978,39 @@ $('#copy-receipt').onclick=async()=>{
 $('#check-order').onclick=()=>getStatus(activeId);
 receiptPanel.addEventListener('close',()=>{if(location.hash.startsWith('#receipt/'))history.replaceState(null,'','/#all');route()});
 route();
+
+async function openAppCheckout(panel,action,amount){
+  const app=panel.dataset.info==='plunderer'?'playlist-plunderer':panel.dataset.info;
+  const error=$('.app-payment-error',panel);
+  const buttons=$$('button.primary',panel);
+  if(buttons.some(b=>b.disabled))return;
+  error.hidden=true;
+  const body=new URLSearchParams({app,action,id:crypto.randomUUID()});
+  if(amount!==undefined)body.set('amount',amount);
+  const controller=new AbortController();
+  const cancel=()=>controller.abort();
+  getApp.addEventListener('close',cancel,{once:true});
+  buttons.forEach(b=>b.disabled=true);
+  try{
+    const response=await fetch('/api/app-checkout',{method:'POST',body,signal:controller.signal,headers:{'X-SHY-Checkout':'app'}});
+    if(!response.ok)throw new Error();
+    const {url}=await response.json();
+    if(new URL(url).origin!=='https://checkout.stripe.com')throw new Error();
+    if(getApp.open&&!panel.hidden&&!controller.signal.aborted)location.assign(url);
+  }catch{
+    if(!controller.signal.aborted){
+      error.textContent='Couldn’t open Stripe. Please try again. The free download is still available.';
+      error.hidden=false;
+    }
+  }finally{
+    getApp.removeEventListener('close',cancel);
+    buttons.forEach(b=>b.disabled=false);
+  }
+}
+$('#buy-license').onclick=e=>openAppCheckout(e.currentTarget.closest('.app-info'),'license');
+for(const form of $$('.support-app form')){
+  form.onsubmit=e=>{
+    e.preventDefault();
+    openAppCheckout(form.closest('.app-info'),'donate',form.elements.amount.value);
+  };
+}

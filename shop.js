@@ -4,7 +4,8 @@ const $$ = (selector,scope=document) => [...scope.querySelectorAll(selector)];
 const product = $('#item'), cart = $('#cart'), finder = $('#finder'), art = $('#art');
 const views = ['front','front-art','back','back-art','detail'];
 const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:shirt.currency});
-const price = qty => shirt.priceCents ? dollars.format(shirt.priceCents*qty/100) : 'Price on request';
+const dogUnit = size => size==='XXL'?shirt.xxlCents:shirt.priceCents;
+const price = (qty,size) => shirt.priceCents ? dollars.format(dogUnit(size)*qty/100) : 'Price on request';
 let current='front';
 $$('[data-price]').forEach(node=>node.textContent=price(1));
 $$('[data-title]').forEach(node=>node.textContent=shirt.title);
@@ -43,6 +44,7 @@ function setView(view) {
 }
 function openProduct(view='front',size=null){
   $('#size-form').reset();
+  $('[data-price]',product).textContent=size?price(1,size):price(1);
   $('#size-message').hidden=true;
   if(size)$('#sizes input[value="'+size+'"]').checked=true;
   setView(view);
@@ -108,7 +110,7 @@ function drawCart(){
   $$('[data-count]').forEach(node=>node.textContent=count);
   $('#cart-empty').hidden=count!==0;
   $('#cart-filled').hidden=count===0;
-  $('#subtotal').textContent=price(count);
+  $('#subtotal').textContent=dollars.format(shirt.sizes.reduce((sum,size)=>sum+counts[size]*dogUnit(size),0)/100);
   const list=$('#cart-list');
   list.replaceChildren();
   for(const [size,qty] of Object.entries(counts)){
@@ -120,7 +122,7 @@ function drawCart(){
     $('.thumb',line).append(picture('front'));
     $('.thumb',line).onclick=()=>{cart.close();openProduct('front',size)};
     $('.amount',line).textContent=qty;
-    $('.line-price',line).textContent=price(qty);
+    $('.line-price',line).textContent=price(qty,size);
     $('[data-action="more"]',line).disabled=qty>=99;
     $$('[data-action]',line).forEach(b=>{
       const action=b.dataset.action;
@@ -144,7 +146,7 @@ $('#bag-button').onclick=()=>show(cart);
 for(const size of shirt.sizes) {
   const label=document.createElement('label'), input=document.createElement('input'), name=document.createElement('span');
   input.type='radio';input.name='size';input.value=size;
-  input.onchange=()=>$('#size-message').hidden=true;
+  input.onchange=()=>{$('#size-message').hidden=true;$('[data-price]',product).textContent=price(1,size)};
   name.textContent=size;
   label.append(input,name);
   $('#sizes').append(label);
@@ -170,7 +172,7 @@ function loadMonth(m){
   if(!loads[m]){
     loads[m]=new Promise((resolve,reject)=>{
       const file=document.createElement('script');
-      file.src='assets/days/'+(m+1)+'.js';
+      file.src='assets/days/'+(m+1)+'.js?v=marked';
       file.onload=resolve;
       file.onerror=()=>{delete loads[m];reject()};
       document.head.append(file);
@@ -186,7 +188,7 @@ async function changeDog(){
   try{
     await loadMonth(m);
     if(Number(month.value)!==m||Number(day.value)!==d)return;
-    dog.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.shyArt[m][d]);
+    dog.src='data:image/webp;base64,'+window.shyArt[m][d];
     dog.hidden=false;
   }catch{
     if(Number(month.value)===m)$('#breed-label').textContent=breed+' — drawing unavailable';
